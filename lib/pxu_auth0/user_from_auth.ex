@@ -13,10 +13,16 @@ defmodule PxUAuth0.UserFromAuth do
     id: 1,
     name: "Developer",
     avatar: @fallback_avatar,
-    groups: ["Apps Devs"],
-    claims: %{}
+    groups: ["Apps Devs"]
   }
 
+  @doc """
+  Builds the signed-in user (`id`, `name`, `avatar` and `groups`) from an
+  Ueberauth result.
+
+  Apps store this map in a cookie session, which is capped at 4096 bytes, so it
+  holds only the fields the apps read and never the raw ID token claims.
+  """
   def find_or_create(%Auth{provider: :identity} = auth), do: dev_user_authorization(auth)
   def find_or_create(%Auth{} = auth), do: {:ok, basic_info(auth)}
 
@@ -35,8 +41,7 @@ defmodule PxUAuth0.UserFromAuth do
       id: auth.uid,
       name: Map.get(claims, "name"),
       avatar: Map.get(claims, "picture"),
-      groups: Map.get(claims, "#{UserToken.claim_namespace()}groups", []),
-      claims: claims
+      groups: Map.get(claims, "#{UserToken.claim_namespace()}groups", [])
     }
   end
 
